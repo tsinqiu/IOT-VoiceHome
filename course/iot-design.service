@@ -1,0 +1,18 @@
+[Unit]
+Description=VoiceHome Raspberry Pi 5 smart-home gateway (MySQL + Redis)
+After=network-online.target mosquitto.service mariadb.service redis-server.service
+Wants=network-online.target mariadb.service redis-server.service
+
+[Service]
+Type=simple
+User=ts
+WorkingDirectory=/home/ts/iot-design
+EnvironmentFile=/home/ts/iot-design/service.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ts/iot-design/.venv/bin/python -m iot_pi --bind 0.0.0.0 --mqtt-host 127.0.0.1
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target

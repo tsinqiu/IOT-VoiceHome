@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Runtime & secrets
+service.env
+*.log
+logs/
+*.sqlite3
+*.sqlite3-*
+*.keystore
+
+# ESP-IDF firmware build outputs
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+
+# Android Gradle build outputs
+app-android/local.properties
+app-android/.gradle/
+app-android/build/
+app-android/app/build/
+
+# Binaries (keep official release APK)
+*.exe
+*.dll
+*.apk
+!release/*.apk

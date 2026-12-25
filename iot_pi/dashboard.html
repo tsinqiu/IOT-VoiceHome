@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智语家 VoiceHome · 智能家居联动看板</title>
+<style>
+:root{
+  --bg:#f2f5f7;--card:#ffffff;--ink:#14232d;--muted:#586c79;--line:#dce5ec;
+  --brand:#0c5c75;--brand-soft:#e6f2f6;--ok:#157347;--ok-bg:#e6f4ec;
+  --warn:#b45309;--warn-bg:#fef3c7;--err:#b91c1c;--err-bg:#fee2e2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+header.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.brand-title{display:flex;flex-direction:column;gap:2px}
+h1{margin:0;font-size:clamp(20px,3.2vw,26px);letter-spacing:-.2px;color:#0b3b4c}
+.sub{font-size:12.5px;color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:#b7e1c8}.pill.ok .dot{background:var(--ok)}
+.pill.err{background:var(--err-bg);color:var(--err);border-color:#f5c2c7}.pill.err .dot{background:var(--err)}
+.pill.info{background:var(--brand-soft);color:var(--brand);border-color:#bddbe6}
+section,form.login{background:var(--card);padding:16px 18px;margin:12px 0;border-radius:12px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.03)}
+form.login{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px}
+form.login label{font-weight:600;color:var(--muted);font-size:13px}
+input,button,select{font:inherit;padding:7px 11px;color:var(--ink);border-radius:8px;border:1px solid #bfd0dc;background:#fff}
+input[type=password]{flex:1;min-width:180px;max-width:340px}
+input[type=number]{width:78px;padding:5px 8px}
+select{padding:5px 8px}
+button{cursor:pointer;background:#f4f8fa;border-color:#c6d6e2;font-weight:500;transition:all .15s}
+button:hover{background:#e7f0f5;border-color:#93b4c9}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.primary:hover{background:#094a5e}
+.banner{display:none;padding:10px 14px;border-radius:10px;margin:10px 0;font-size:13px;align-items:center;justify-content:space-between;gap:10px}
+.banner.show{display:flex}
+.banner.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #f6d58e}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h2{margin:0;font-size:16px;color:#0b3b4c}
+.grid-2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card-mini{background:#f8fbfc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card-mini .row{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:600;background:#e8eef2;color:#465966}
+.tag.on{background:var(--ok-bg);color:var(--ok)}
+.metric-val{font-size:22px;font-weight:700;color:#0b3b4c;letter-spacing:-.3px}
+.metric-sub{font-size:12px;color:var(--muted)}
+.scene-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scene-card{padding:12px;text-align:left;border-radius:10px;display:flex;flex-direction:column;gap:3px}
+.scene-card strong{font-size:15px}
+.scene-card span{font-size:12px;opacity:.85}
+.btn-row{display:flex;gap:8px}
+.btn-row button{flex:1}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;background:#f8fbfc}
+legend{font-weight:600;font-size:13.5px;color:#0b3b4c;padding:0 6px}
+.rule-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.spark-wrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafcfd}
+.spark-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend-dots{display:flex;gap:12px}
+.legend-dots span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.lg-l::before{background:#0c5c75}.lg-t::before{background:#d97706}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{padding:4px 10px;font-size:12px;border-radius:999px;background:#f1f5f9;border:1px solid var(--line);color:var(--muted)}
+.fbtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+table.events{width:100%;border-collapse:collapse;font-size:13px}
+table.events th,table.events td{text-align:left;padding:7px 8px;border-bottom:1px solid #edf2f6}
+table.events th{color:var(--muted);font-weight:600;font-size:12px;background:#f8fbfc}
+.src-badge{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600}
+.src-peacego_offline{background:#e0f2fe;color:#0369a1}
+.src-mobile_app{background:#e0e7ff;color:#3730a3}
+.src-web{background:#dcfce7;color:#15803d}
+.src-mqtt{background:#ede9fe;color:#6d28d9}
+.src-rule{background:#fef3c7;color:#b45309}
+.src-timeout{background:#f1f5f9;color:#475569}
+.src-system{background:#e2e8f0;color:#334155}
+.state-mini{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.storage-bar{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.storage-bar b{color:#0b3b4c}
+@media (max-width:680px){
+  main{padding:12px 10px 28px}
+  .scene-btns{grid-template-columns:1fr}
+  table.events th:nth-child(4),table.events td:nth-child(4),
+  table.events th:nth-child(5),table.events td:nth-child(5){display:none}
+}
+</style>
+<main>
+  <header class="topbar">
+    <div class="brand-title">
+      <h1>智语家 VoiceHome · 多设备联动看板</h1>
+      <span class="sub">ESP32-S3 离线语音 × 树莓派 5 边缘控制网关 · MySQL 5表 + Redis 7 局域网闭环</span>
+    </div>
+    <div class="badges">
+      <span id="connPill" class="pill"><span class="dot"></span><span id="connText">未连接</span></span>
+      <span id="dbPill" class="pill">MySQL —</span>
+      <span id="redisPill" class="pill">Redis —</span>
+      <span id="shadowPill" class="pill info">影子 v—</span>
+      <span id="mqttPill" class="pill">MQTT —</span>
+    </div>
+  </header>
+
+  <form class="login" id="loginForm">
+    <label for="token">局域网访问令牌</label>
+    <input id="token" type="password" required autocomplete="off" placeholder="输入 service.env 中的 IOT_DESIGN_TOKEN">
+    <button class="primary" type="submit">连接网关</button>
+    <span id="msgInline" class="sub"></span>
+  </form>
+
+  <div id="netBanner" class="banner warn" role="alert">
+    <span id="netBannerText">与树莓派网关连接中断，正在自动重连…</span>
+    <button type="button" id="retryBtn">立即重试</button>
+  </div>
+
+  <div class="grid-2">
+    <section>
+      <div class="sec-head">
+        <h2>一键场景联动</h2>
+        <span id="sceneTag" class="tag">当前场景：待机</span>
+      </div>
+      <div class="scene-btns">
+        <button type="button" data-action="home" id="btnHome" class="scene-card primary">
+          <strong>回家模式</strong>
+          <span>开客厅灯 · 启动风扇(8s) · 打开窗帘</span>
+        </button>
+        <button type="button" data-action="away" id="btnAway" class="scene-card">
+          <strong>离家模式</strong>
+          <span>关闭客厅灯 · 停止风扇 · 关闭窗帘</span>
+        </button>
+      </div>
+      <div class="storage-bar" id="storageBar">
+        <span>存储引擎：<b id="stBackend">—</b></span>
+        <span>遥测记录：<b id="stTel">—</b></span>
+        <span>审计日志：<b id="stAct">—</b></span>
+        <span>Redis 活跃键：<b id="stKeys">—</b></span>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>单设备控制与影子状态</h2>
+        <span id="syncTime" class="sub">同步时间：—</span>
+      </div>
+      <div class="grid-3">
+        <div class="card-mini">
+          <div class="row"><strong>客厅灯 (LED)</strong><span id="lightTag" class="tag">关</span></div>
+          <div class="btn-row"><button type="button" data-action="light_on">开灯</button><button type="button" data-action="light_off">关灯</button></div>
+        </div>
+        <div class="card-mini">
+          <div class="row"><strong>直流风扇 (TB6612)</strong><span id="fanTag" class="tag">关</span></div>
+          <div class="btn-row"><button type="button" data-action="fan_on">启动</button><button type="button" data-action="fan_off">停止</button></div>
+        </div>
+        <div class="card-mini">
+          <div class="row"><strong>窗帘舵机 (SG90)</strong><span id="curtainTag" class="tag">未知</span></div>
+          <div class="btn-row"><button type="button" data-action="curtain_open">打开</button><button type="button" data-action="curtain_closed">关闭</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>环境传感采集与工程量估算（ADS1115 I²C · 2 s 入库 MySQL + Redis 环缓存）</h2>
+      <span class="sub">原始分压电压用于精确阈值控判，物理量估算供直观参考</span>
+    </div>
+    <div class="grid-3">
+      <div class="card-mini">
+        <div class="row"><span class="sub">光敏电阻（ADS1115 A0）</span><span class="tag">3.3V 分压</span></div>
+        <div id="lightV" class="metric-val">— V</div>
+        <div id="lightEst" class="metric-sub">相对亮度估算：—</div>
+      </div>
+      <div class="card-mini">
+        <div class="row"><span class="sub">NTC 热敏电阻（ADS1115 A1）</span><span class="tag">B=3950</span></div>
+        <div id="thermV" class="metric-val">— V</div>
+        <div id="thermEst" class="metric-sub">B 值温度估算：—</div>
+      </div>
+      <div class="card-mini">
+        <div class="row"><span class="sub">槽型红外传感（BCM27 DO）</span><span class="tag">数字量</span></div>
+        <div id="slotVal" class="metric-val">—</div>
+        <div class="metric-sub">遮挡高电平 BLOCKED / 未遮挡 CLEAR</div>
+      </div>
+    </div>
+    <div class="spark-wrap">
+      <div class="spark-head">
+        <span>最近传感电压变化曲线（0 – 3.3 V · Redis Ring Buffer）</span>
+        <div class="legend-dots"><span class="lg-l">光敏 A0 (V)</span><span class="lg-t">热敏 A1 (V)</span></div>
+      </div>
+      <svg id="sparkSvg" viewBox="0 0 800 92" width="100%" height="92" preserveAspectRatio="none" aria-label="传感电压趋势图"></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>本地 IF-THEN 自动化规则（0.10 V 迟滞防抖 · 手动优先 60 s Redis TTL 冷却）</h2>
+      <span id="cooldownHint" class="sub">优先仲裁：就绪</span>
+    </div>
+    <form id="rulesForm">
+      <div class="grid-2">
+        <fieldset data-rule="dark">
+          <legend>暗光自动开灯（规则 dark）</legend>
+          <div class="rule-line">
+            <label><input name="enabled" type="checkbox"> 启用规则</label>
+            <span>光敏电压</span>
+            <select name="above"><option value="true">高于</option><option value="false">低于</option></select>
+            <input aria-label="光敏阈值" name="threshold" type="number" step=".01" min=".1" max="3.2" required>
+            <span>V → 触发开灯</span>
+          </div>
+        </fieldset>
+        <fieldset data-rule="hot">
+          <legend>高温自动启风扇（规则 hot）</legend>
+          <div class="rule-line">
+            <label><input name="enabled" type="checkbox"> 启用规则</label>
+            <span>热敏电压</span>
+            <select name="above"><option value="true">高于</option><option value="false">低于</option></select>
+            <input aria-label="热敏阈值" name="threshold" type="number" step=".01" min=".1" max="3.2" required>
+            <span>V → 启动风扇</span>
+          </div>
+        </fieldset>
+      </div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:12px">
+        <button class="primary" type="submit">保存规则配置</button>
+        <span id="ruleMsg" class="sub"></span>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>多源操作事件审计（MySQL action_logs 持久化）</h2>
+      <div class="filters" id="filterBar">
+        <button type="button" class="fbtn active" data-source="all">全部</button>
+        <button type="button" class="fbtn" data-source="peacego_offline">离线语音</button>
+        <button type="button" class="fbtn" data-source="mobile_app">手机 App</button>
+        <button type="button" class="fbtn" data-source="web">Web 看板</button>
+        <button type="button" class="fbtn" data-source="mqtt">MQTT</button>
+        <button type="button" class="fbtn" data-source="rule">自动规则</button>
+        <button type="button" class="fbtn" data-source="timeout">超时保护</button>
+      </div>
+    </div>
+    <table class="events">
+      <thead><tr><th>时间</th><th>控制来源</th><th>指令动作</th><th>耗时</th><th>执行后设备影子快照</th></tr></thead>
+      <tbody id="eventsBody"><tr><td colspan="5" class="sub">连接网关后自动加载最近事件…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem('iot-token') || '';
+let dirty = false;
+let currentSource = 'all';
+let failCount = 0;
+const ruleFields = [...document.querySelectorAll('[data-rule]')];
+const sceneLabels = {home:'回家模式', away:'离家模式', idle:'待机'};
+const curtainLabels = {open:'开', closed:'关', unknown:'未知'};
+const actionLabels = {
+  home:'回家模式', away:'离家模式', light_on:'打开客厅灯', light_off:'关闭客厅灯',
+  fan_on:'启动风扇', fan_off:'停止风扇', curtain_open:'打开窗帘', curtain_closed:'关闭窗帘', boot:'系统启动'
+};
+const sourceLabels = {
+  peacego_offline:'离线语音', peacego:'语音助手', mobile_app:'手机 App', web:'Web 看板', mqtt:'MQTT 指令',
+  timeout:'8s 超时保护', system:'系统事件', 'rule:dark':'规则:暗光', 'rule:hot':'规则:高温'
+};
+
+async function request(path, data) {
+  const options = {headers:{Authorization:'Bearer ' + token}};
+  if (data !== undefined) {
+    options.method = 'POST';
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(data);
+  }
+  const resp = await fetch('/api/' + path, options);
+  const body = await resp.json();
+  if (!resp.ok) throw new Error(body.message || ('HTTP ' + resp.status));
+  return body;
+}
+
+function setConnected(ok, errText) {
+  const pill = $('connPill');
+  const banner = $('netBanner');
+  if (ok) {
+    failCount = 0;
+    pill.className = 'pill ok';
+    $('connText').textContent = '局域网在线';
+    banner.classList.remove('show');
+  } else {
+    failCount += 1;
+    pill.className = 'pill err';
+    $('connText').textContent = '连接异常';
+    $('netBannerText').textContent = `网关连接异常（${errText || '网络不可达'}），已自动重试 ${failCount} 次`;
+    banner.classList.add('show');
+  }
+}
+
+function renderSparkline(points) {
+  const svg = $('sparkSvg');
+  if (!points || points.length < 2) {
+    svg.innerHTML = '<text x="12" y="50" fill="#64748b" font-size="12">等待采样序列累积…</text>';
+    return;
+  }
+  const W = 800, H = 92, padL = 32, padR = 10, padT = 10, padB = 16;
+  const xStep = (W - padL - padR) / Math.max(1, points.length - 1);
+  const yOf = v => padT + (1 - Math.max(0, Math.min(3.3, v)) / 3.3) * (H - padT - padB);
+  const pathOf = key => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${(padL + i * xStep).toFixed(1)},${yOf(p[key] ?? 0).toFixed(1)}`).join(' ');
+  let grid = '';
+  for (const v of [0, 1.65, 3.3]) {
+    const y = yOf(v).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    grid += `<text x="2" y="${Number(y)+4}" fill="#64748b" font-size="10">${v.toFixed(1)}V</text>`;
+  }
+  svg.innerHTML = grid
+    + `<path d="${pathOf('light_v')}" fill="none" stroke="#0c5c75" stroke-width="2.2" stroke-linejoin="round"/>`
+    + `<path d="${pathOf('thermistor_v')}" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>`;
+}
+
+function sourceClass(src) {
+  if (src.startsWith('rule:')) return 'src-rule';
+  return 'src-' + src;
+}
+
+async function refresh() {
+  if (!token) return;
+  try {
+    const evPath = currentSource === 'all' ? 'events?limit=20' : `events?source=${encodeURIComponent(currentSource)}&limit=20`;
+    const [status, events] = await Promise.all([request('status'), request(evPath)]);
+    setConnected(true);
+    const {state, sensor, calibration = {}, rules, shadow = {}, cooldowns = {}, telemetry = [], storage = {}} = status;
+
+    $('shadowPill').textContent = `影子 v${shadow.version ?? '—'}`;
+    $('dbPill').textContent = storage.mysql_ok ? 'MySQL 5表在线' : (storage.backend || 'Mock');
+    $('dbPill').className = storage.mysql_ok ? 'pill ok' : 'pill';
+    $('redisPill').textContent = storage.redis_ok ? `Redis 7 (${storage.redis_keys ?? 0} keys)` : 'Redis 离线';
+    $('redisPill').className = storage.redis_ok ? 'pill ok' : 'pill';
+    $('mqttPill').textContent = shadow.mqtt_connected ? 'MQTT 回环在线' : 'MQTT 本地待机';
+    $('mqttPill').className = shadow.mqtt_connected ? 'pill ok' : 'pill';
+    $('syncTime').textContent = '同步时间：' + (shadow.updated_at ? new Date(shadow.updated_at.replace(' ', 'T') + 'Z').toLocaleTimeString() : '—');
+
+    $('stBackend').textContent = storage.backend || '—';
+    $('stTel').textContent = `${storage.telemetry_rows ?? 0} 条`;
+    $('stAct').textContent = `${storage.action_rows ?? 0} 条`;
+    $('stKeys').textContent = `${storage.redis_keys ?? 0} 个`;
+
+    $('sceneTag').textContent = '当前场景：' + (sceneLabels[state.scene] || state.scene);
+    $('sceneTag').className = state.scene === 'home' ? 'tag on' : 'tag';
+    $('lightTag').textContent = state.light ? '开' : '关';
+    $('lightTag').className = state.light ? 'tag on' : 'tag';
+    $('fanTag').textContent = state.fan ? '运行中' : '关';
+    $('fanTag').className = state.fan ? 'tag on' : 'tag';
+    $('curtainTag').textContent = curtainLabels[state.curtain] || state.curtain;
+    $('curtainTag').className = state.curtain === 'open' ? 'tag on' : 'tag';
+
+    $('lightV').textContent = Number.isFinite(sensor.light_v) ? sensor.light_v.toFixed(3) + ' V' : '无读数';
+    $('lightEst').textContent = Number.isFinite(calibration.light_pct) ? `相对亮度估算：${calibration.light_pct.toFixed(1)} %` : '相对亮度估算：—';
+    $('thermV').textContent = Number.isFinite(sensor.thermistor_v) ? sensor.thermistor_v.toFixed(3) + ' V' : '无读数';
+    $('thermEst').textContent = Number.isFinite(calibration.temp_c) ? `B 值温度估算：约 ${calibration.temp_c.toFixed(1)} ℃` : 'B 值温度估算：—';
+    $('slotVal').textContent = sensor.slot_blocked === undefined ? '无读数' : (sensor.slot_blocked ? '遮挡 (BLOCKED)' : '通 (CLEAR)');
+    renderSparkline(telemetry);
+
+    const activeCools = Object.entries(cooldowns).filter(([, s]) => s > 0).map(([k, s]) => `${k === 'dark' ? '暗光规则' : '高温规则'}冷却 ${s}s`);
+    $('cooldownHint').textContent = activeCools.length ? '手动优先保护中：' + activeCools.join(' / ') : '优先仲裁：手动/语音/App > 自动规则';
+
+    if (!dirty) {
+      for (const field of ruleFields) {
+        const r = rules[field.dataset.rule];
+        field.querySelector('[name=enabled]').checked = r.enabled;
+        field.querySelector('[name=above]').value = String(r.above);
+        field.querySelector('[name=threshold]').value = r.threshold;
+      }
+    }
+
+    const tbody = $('eventsBody');
+    if (!events.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="sub">当前筛选条件下暂无事件记录</td></tr>';
+    } else {
+      tbody.replaceChildren(...events.map(ev => {
+        const tr = document.createElement('tr');
+        const ts = new Date(ev.at.replace(' ', 'T') + 'Z').toLocaleString();
+        const st = ev.state || {};
+        const snap = `灯:${st.light ? '开' : '关'} · 风扇:${st.fan ? '开' : '关'} · 窗帘:${curtainLabels[st.curtain] || st.curtain}`;
+        const ms = Number.isFinite(ev.latency_ms) && ev.latency_ms > 0 ? ev.latency_ms.toFixed(1) + ' ms' : '—';
+        tr.innerHTML = `<td>${ts}</td>`
+          + `<td><span class="src-badge ${sourceClass(ev.source)}">${sourceLabels[ev.source] || ev.source}</span></td>`
+          + `<td>${actionLabels[ev.action] || ev.action}</td>`
+          + `<td class="state-mini">${ms}</td>`
+          + `<td class="state-mini">${snap}</td>`;
+        return tr;
+      }));
+    }
+  } catch (err) {
+    setConnected(false, err.message);
+  }
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  token = $('token').value.trim();
+  sessionStorage.setItem('iot-token', token);
+  $('msgInline').textContent = '连接中…';
+  await refresh();
+  $('msgInline').textContent = failCount === 0 ? '已连接' : '';
+});
+
+$('retryBtn').addEventListener('click', refresh);
+
+for (const btn of document.querySelectorAll('[data-action]')) {
+  btn.addEventListener('click', async () => {
+    try {
+      const res = await request('action', {action: btn.dataset.action});
+      $('msgInline').textContent = res.message;
+      await refresh();
+    } catch (err) {
+      $('msgInline').textContent = err.message;
+    }
+  });
+}
+
+$('rulesForm').addEventListener('input', () => { dirty = true; });
+$('rulesForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const payload = Object.fromEntries(ruleFields.map(f => [f.dataset.rule, {
+      enabled: f.querySelector('[name=enabled]').checked,
+      above: f.querySelector('[name=above]').value === 'true',
+      threshold: Number(f.querySelector('[name=threshold]').value),
+    }]));
+    await request('rules', payload);
+    dirty = false;
+    $('ruleMsg').textContent = '规则已持久化至 MySQL + Redis';
+    await refresh();
+  } catch (err) {
+    $('ruleMsg').textContent = err.message;
+  }
+});
+
+for (const fb of document.querySelectorAll('.fbtn')) {
+  fb.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    fb.classList.add('active');
+    currentSource = fb.dataset.source;
+    refresh();
+  });
+}
+
+$('token').value = token;
+if (token) refresh();
+setInterval(() => { if (!document.hidden && token) refresh(); }, 2000);
+</script>
